@@ -5,7 +5,7 @@
  */
 const checkout = require('../api/create-checkout.js');
 const enquiry = require('../api/enquiry.js');
-const { nextFirstOfMonthUnix, SERVICES, checkoutLineItem } = checkout.internals;
+const { nextFirstOfMonthUnix, SERVICES, checkoutLineItem, provisionPackPrice, ACTIVE_SITE_URL } = checkout.internals;
 
 let failed = 0;
 function check(name, pass, detail) {
@@ -87,6 +87,33 @@ const goodHeaders = { origin: 'https://cgperformance.fit', host: 'cgperformance.
 (async () => {
   process.env.SITE_URL = 'https://cgperformance.fit';
 
+  check('checkout returns to the active Vercel website', ACTIVE_SITE_URL === 'https://cgperformance.vercel.app');
+  for (const id of ['pt-3-pack', 'pt-10-pack']) {
+    const service = SERVICES[id];
+    let saved = null;
+    let creates = 0;
+    const mockStripe = {
+      products: {
+        retrieve: async () => {
+          if (!saved) throw Object.assign(new Error('missing'), { code: 'resource_missing' });
+          return saved;
+        },
+        create: async (params, options) => {
+          creates++;
+          check(id + ': deterministic product and correct GBP price', params.id === service.fallbackProductId &&
+            params.default_price_data.currency === 'gbp' && params.default_price_data.unit_amount === service.amount &&
+            Boolean(options.idempotencyKey));
+          saved = { active: true, default_price: 'price_pack', metadata: params.metadata };
+          return saved;
+        },
+      },
+    };
+    check(id + ': missing pack is provisioned', await provisionPackPrice(mockStripe, service) === 'price_pack');
+    check(id + ': future checkout reuses product and price', await provisionPackPrice(mockStripe, service) === 'price_pack' && creates === 1);
+  }
+  let rejected = false;
+  try { await provisionPackPrice({}, SERVICES['pt-4-monthly']); } catch { rejected = true; }
+  check('monthly subscriptions cannot use the prepaid fallback', rejected);
   const expectedAmounts = { 'pt-4-monthly': 60000, 'pt-8-monthly': 116000, 'pt-12-monthly': 168000, 'pt-3-pack': 45000, 'pt-10-pack': 150000 };
   for (const [id, amount] of Object.entries(expectedAmounts)) {
     const service = SERVICES[id];

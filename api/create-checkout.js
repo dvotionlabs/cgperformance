@@ -7,7 +7,7 @@
  *
  * The browser sends one thing only: a public service ID. Everything that
  * affects money is resolved here:
- *   - the Stripe Price ID comes from a server environment variable; updated in-person amounts are enforced server-side
+ *   - use the configured Stripe Price, or provision a stable prepaid pack when missing; in-person amounts are enforced server-side
  *   - the billing date is calculated here in Europe/London
  *   - promotion code eligibility is decided here
  *
@@ -97,6 +97,7 @@ const SERVICES = {
   },
   'pt-3-pack': {
     amount: 45000,
+    fallbackProductId: 'cgp_in_person_3_pack',
     mode: 'payment',
     priceEnv: 'STRIPE_PRICE_PT_3_PACK',
     description: 'CG Performance | 3 Session In Person Pack',
@@ -105,6 +106,7 @@ const SERVICES = {
   },
   'pt-10-pack': {
     amount: 150000,
+    fallbackProductId: 'cgp_in_person_10_pack',
     mode: 'payment',
     priceEnv: 'STRIPE_PRICE_PT_10_PACK',
     description: 'CG Performance | 10 Session In Person Pack',
@@ -265,6 +267,41 @@ async function checkoutLineItem(stripe, priceId, service) {
   return { ...item, price_data: priceData };
 }
 
+/* Only the two allowlisted prepaid packs may provision their own Stripe product.
+ * A deterministic product ID and idempotency key prevent duplicates and keep the
+ * product/price reusable in the same Stripe account as the existing checkout.
+ */
+async function provisionPackPrice(stripe, service) {
+  if (service.mode !== 'payment' || !service.fallbackProductId || !Number.isInteger(service.amount)) {
+    throw new Error('No prepaid pack fallback configured.');
+  }
+  let product;
+  try {
+    product = await stripe.products.retrieve(service.fallbackProductId);
+  } catch (error) {
+    if (error.code !== 'resource_missing') throw error;
+    try {
+      product = await stripe.products.create({
+        id: service.fallbackProductId,
+        name: service.description,
+        default_price_data: { currency: 'gbp', unit_amount: service.amount },
+        metadata: { cg_performance_pack: service.fallbackProductId },
+      }, { idempotencyKey: 'cg-pack-create-' + service.fallbackProductId });
+    } catch (createError) {
+      // Another request may have created the same product concurrently.
+      if (createError.code !== 'resource_already_exists') throw createError;
+      product = await stripe.products.retrieve(service.fallbackProductId);
+    }
+  }
+  if (!product.active || product.metadata?.cg_performance_pack !== service.fallbackProductId ||
+      typeof product.default_price !== 'string') {
+    throw new Error('Prepaid pack product or default price could not be verified.');
+  }
+  return product.default_price;
+}
+
+const ACTIVE_SITE_URL = 'https://cgperformance.vercel.app';
+
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
@@ -293,7 +330,7 @@ async function handler(req, res) {
 
   const secretKey = process.env.STRIPE_SECRET_KEY;
   const priceId = process.env[service.priceEnv];
-  const siteUrl = (process.env.SITE_URL || 'https://cgperformance.fit').replace(/\/$/, '');
+  const siteUrl = ACTIVE_SITE_URL;
 
   /*
    * Two different setup faults, told apart deliberately. A missing secret key
@@ -310,7 +347,7 @@ async function handler(req, res) {
     });
   }
 
-  if (!priceId) {
+  if (!priceId && !service.fallbackProductId) {
     console.error(
       '[checkout]', service.priceEnv, 'is not set in this environment.',
       'The Stripe key is present, so only this service is affected.'
@@ -376,7 +413,8 @@ async function handler(req, res) {
   }
 
   try {
-    params.line_items = [await checkoutLineItem(stripe, priceId, service)];
+    const resolvedPriceId = priceId || await provisionPackPrice(stripe, service);
+    params.line_items = [await checkoutLineItem(stripe, resolvedPriceId, service)];
     let session;
     try {
       session = await stripe.checkout.sessions.create(params);
@@ -415,4 +453,4 @@ async function handler(req, res) {
 module.exports = handler;
 
 /* Exposed for the local test script only. Not used at runtime. */
-module.exports.internals = { SERVICES, nextFirstOfMonthUnix, londonParts, checkoutLineItem };
+module.exports.internals = { SERVICES, nextFirstOfMonthUnix, londonParts, checkoutLineItem, provisionPackPrice, ACTIVE_SITE_URL };

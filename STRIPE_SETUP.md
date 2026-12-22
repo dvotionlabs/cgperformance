@@ -127,7 +127,7 @@ product ID (`prod_...`).
 
 ## 5. Create the one time products and prices
 
-Same place, but with type **One off**.
+Same place, but with type **One off**. The two prepaid packs can also be provisioned automatically on their first checkout when their Price environment variables are absent. They use deterministic product IDs in the existing CG Performance Stripe account and reuse the default Price on subsequent checkouts.
 
 | Product name                                              | Price     | Environment variable             |
 | --------------------------------------------------------- | --------- | -------------------------------- |
