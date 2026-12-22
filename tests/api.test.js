@@ -5,7 +5,7 @@
  */
 const checkout = require('../api/create-checkout.js');
 const enquiry = require('../api/enquiry.js');
-const { nextFirstOfMonthUnix, SERVICES } = checkout.internals;
+const { nextFirstOfMonthUnix, SERVICES, checkoutLineItem } = checkout.internals;
 
 let failed = 0;
 function check(name, pass, detail) {
@@ -86,6 +86,31 @@ const goodHeaders = { origin: 'https://cgperformance.fit', host: 'cgperformance.
 
 (async () => {
   process.env.SITE_URL = 'https://cgperformance.fit';
+
+  const expectedAmounts = { 'pt-4-monthly': 60000, 'pt-8-monthly': 116000, 'pt-12-monthly': 168000, 'pt-3-pack': 45000, 'pt-10-pack': 150000 };
+  for (const [id, amount] of Object.entries(expectedAmounts)) {
+    const service = SERVICES[id];
+    const recurring = service.mode === 'subscription';
+    const oldPrice = { active: true, unit_amount: 1, currency: 'gbp', product: 'prod_existing', type: recurring ? 'recurring' : 'one_time', billing_scheme: 'per_unit', tax_behavior: 'inclusive', recurring: recurring ? { interval: 'month', interval_count: 1 } : null };
+    const stripe = { prices: { retrieve: async () => oldPrice } };
+    const line = await checkoutLineItem(stripe, 'price_original', service);
+    check(id + ': checkout uses approved amount and existing product',
+      service.amount === amount && line.price_data.unit_amount === amount &&
+      line.price_data.product === oldPrice.product && !line.price && line.quantity === 1 &&
+      line.price_data.tax_behavior === 'inclusive' && (recurring ? line.price_data.recurring.interval === 'month' : !line.price_data.recurring));
+    oldPrice.unit_amount = amount;
+    const matching = await checkoutLineItem(stripe, 'price_original', service);
+    check(id + ': matching configured Stripe Price is reused', matching.price === 'price_original' && !matching.price_data);
+    oldPrice.currency = 'usd';
+    let rejected = false;
+    try { await checkoutLineItem(stripe, 'price_original', service); } catch { rejected = true; }
+    check(id + ': wrong currency is rejected', rejected);
+  }
+  for (const id of ids.filter(id => !(id in expectedAmounts))) {
+    const line = await checkoutLineItem({}, 'price_unchanged', SERVICES[id]);
+    check(id + ': existing checkout remains unchanged', line.price === 'price_unchanged');
+  }
+
 
   let res = mockRes();
   await checkout({ method: 'GET', headers: goodHeaders, body: {} }, res);

@@ -7,7 +7,7 @@
  *
  * The browser sends one thing only: a public service ID. Everything that
  * affects money is resolved here:
- *   - the Stripe Price ID comes from a server environment variable
+ *   - the Stripe Price ID comes from a server environment variable; updated in-person amounts are enforced server-side
  *   - the billing date is calculated here in Europe/London
  *   - promotion code eligibility is decided here
  *
@@ -44,6 +44,7 @@ function packTerms(validity) {
  * ------------------------------------------------------------------------- */
 const SERVICES = {
   'pt-4-monthly': {
+    amount: 60000,
     mode: 'subscription',
     priceEnv: 'STRIPE_PRICE_PT_4_MONTHLY',
     description: 'CG Performance | 4 In Person Sessions Monthly',
@@ -51,6 +52,7 @@ const SERVICES = {
     terms: MONTHLY_TERMS,
   },
   'pt-8-monthly': {
+    amount: 116000,
     mode: 'subscription',
     priceEnv: 'STRIPE_PRICE_PT_8_MONTHLY',
     description: 'CG Performance | 8 In Person Sessions Monthly',
@@ -58,6 +60,7 @@ const SERVICES = {
     terms: MONTHLY_TERMS,
   },
   'pt-12-monthly': {
+    amount: 168000,
     mode: 'subscription',
     priceEnv: 'STRIPE_PRICE_PT_12_MONTHLY',
     description: 'CG Performance | 12 In Person Sessions Monthly',
@@ -93,6 +96,7 @@ const SERVICES = {
     terms: MONTHLY_TERMS,
   },
   'pt-3-pack': {
+    amount: 45000,
     mode: 'payment',
     priceEnv: 'STRIPE_PRICE_PT_3_PACK',
     description: 'CG Performance | 3 Session In Person Pack',
@@ -100,6 +104,7 @@ const SERVICES = {
     terms: packTerms('one month'),
   },
   'pt-10-pack': {
+    amount: 150000,
     mode: 'payment',
     priceEnv: 'STRIPE_PRICE_PT_10_PACK',
     description: 'CG Performance | 10 Session In Person Pack',
@@ -234,6 +239,32 @@ function sameOrigin(req) {
   }
 }
 
+/* Preserve the existing Stripe product (including product-specific promotion codes)
+ * and enforce the new public amount. Existing subscriptions retain their own Prices.
+ * Other services continue to use their configured Price directly.
+ */
+async function checkoutLineItem(stripe, priceId, service) {
+  const item = { quantity: 1, adjustable_quantity: { enabled: false } };
+  if (service.amount == null) return { ...item, price: priceId };
+
+  const existing = await stripe.prices.retrieve(priceId);
+  const recurring = service.mode === 'subscription';
+  if (existing.currency !== 'gbp' || existing.type !== (recurring ? 'recurring' : 'one_time') ||
+      (recurring && (existing.recurring?.interval !== 'month' || existing.recurring?.interval_count !== 1)) ||
+      typeof existing.product !== 'string') {
+    throw new Error('Configured Stripe Price does not match the service.');
+  }
+  if (existing.active && existing.unit_amount === service.amount && existing.billing_scheme === 'per_unit') {
+    return { ...item, price: priceId };
+  }
+  const priceData = { currency: 'gbp', product: existing.product, unit_amount: service.amount };
+  if (recurring) priceData.recurring = { interval: 'month' };
+  if (existing.tax_behavior === 'inclusive' || existing.tax_behavior === 'exclusive') {
+    priceData.tax_behavior = existing.tax_behavior;
+  }
+  return { ...item, price_data: priceData };
+}
+
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
@@ -295,13 +326,7 @@ async function handler(req, res) {
 
   const params = {
     mode: service.mode,
-    line_items: [
-      {
-        price: priceId,
-        quantity: 1,
-        adjustable_quantity: { enabled: false },
-      },
-    ],
+    line_items: [],
     locale: 'en-GB',
     billing_address_collection: 'required',
     phone_number_collection: { enabled: true },
@@ -351,6 +376,7 @@ async function handler(req, res) {
   }
 
   try {
+    params.line_items = [await checkoutLineItem(stripe, priceId, service)];
     let session;
     try {
       session = await stripe.checkout.sessions.create(params);
@@ -389,4 +415,4 @@ async function handler(req, res) {
 module.exports = handler;
 
 /* Exposed for the local test script only. Not used at runtime. */
-module.exports.internals = { SERVICES, nextFirstOfMonthUnix, londonParts };
+module.exports.internals = { SERVICES, nextFirstOfMonthUnix, londonParts, checkoutLineItem };
