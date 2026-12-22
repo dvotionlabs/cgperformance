@@ -129,7 +129,7 @@ changes what buyers see. If you change a rule, change it in both places.
 'pt-8-monthly': {
   name: '8 In Person Sessions Per Month',
   type: 'subscription',
-  amount: 96000,        // 960.00
+  amount: 116000,       // 1160.00
   perSession: 12000,    // 120.00
   ...
 }
@@ -140,7 +140,7 @@ visitors without JavaScript can read them. Each one carries a `data-price`
 attribute, for example:
 
 ```html
-<span class="price-main" data-price="pt-8-monthly.amount">&pound;960</span>
+<span class="price-main" data-price="pt-8-monthly.amount">&pound;1,160</span>
 ```
 
 When the page loads, `script.js` compares every `data-price` element against

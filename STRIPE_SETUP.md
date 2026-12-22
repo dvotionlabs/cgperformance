@@ -89,6 +89,8 @@ domain, but remember to set them back to `cgperformance.fit` before launch.
 
 ## 4. Create the recurring products and prices
 
+For the five in-person options, the server also checks the public amount against the existing Price and uses that Price's product with the updated amount if necessary. Existing subscriptions are unaffected.
+
 Go to **Product catalogue, Add product** and create each of these. For every one:
 
 - Currency: **GBP**
@@ -98,9 +100,9 @@ Go to **Product catalogue, Add product** and create each of these. For every one
 
 | Product name                                        | Monthly price | Environment variable             |
 | --------------------------------------------------- | ------------- | -------------------------------- |
-| CG Performance \| 4 In Person Sessions Monthly       | £500.00       | `STRIPE_PRICE_PT_4_MONTHLY`      |
-| CG Performance \| 8 In Person Sessions Monthly       | £960.00       | `STRIPE_PRICE_PT_8_MONTHLY`      |
-| CG Performance \| 12 In Person Sessions Monthly      | £1,380.00     | `STRIPE_PRICE_PT_12_MONTHLY`     |
+| CG Performance \| 4 In Person Sessions Monthly       | £600.00       | `STRIPE_PRICE_PT_4_MONTHLY`      |
+| CG Performance \| 8 In Person Sessions Monthly       | £1,160.00       | `STRIPE_PRICE_PT_8_MONTHLY`      |
+| CG Performance \| 12 In Person Sessions Monthly      | £1,680.00     | `STRIPE_PRICE_PT_12_MONTHLY`     |
 | CG Performance \| Online Coaching                    | £350.00       | `STRIPE_PRICE_ONLINE_MONTHLY`    |
 | CG Performance \| 4 Virtual Coaching Sessions Monthly | £400.00      | `STRIPE_PRICE_VIRTUAL_4_MONTHLY` |
 | CG Performance \| 8 Virtual Coaching Sessions Monthly | £800.00      | `STRIPE_PRICE_VIRTUAL_8_MONTHLY` |
@@ -129,8 +131,8 @@ Same place, but with type **One off**.
 
 | Product name                                              | Price     | Environment variable             |
 | --------------------------------------------------------- | --------- | -------------------------------- |
-| CG Performance \| 3 Session In Person Pack                 | £390.00   | `STRIPE_PRICE_PT_3_PACK`         |
-| CG Performance \| 10 Session In Person Pack                | £1,250.00 | `STRIPE_PRICE_PT_10_PACK`        |
+| CG Performance \| 3 Session In Person Pack                 | £450.00   | `STRIPE_PRICE_PT_3_PACK`         |
+| CG Performance \| 10 Session In Person Pack                | £1,500.00 | `STRIPE_PRICE_PT_10_PACK`        |
 | CG Performance \| Movement Strategy Analysis Consultation  | £150.00   | `STRIPE_PRICE_MOVEMENT_ANALYSIS` |
 
 Suggested descriptions:

@@ -162,7 +162,7 @@ function check(name, pass, detail) {
   await njPage.locator('.faq summary').first().click();
   check('FAQ opens without JavaScript', await njPage.locator('.faq details').first().evaluate((d) => d.open));
   const priceVisible = await njPage.locator('[data-price="pt-8-monthly.amount"]').textContent();
-  check('prices render without JavaScript', priceVisible.trim() === '£960', priceVisible);
+  check('prices render without JavaScript', priceVisible.trim() === '£1,160', priceVisible);
 
   await browser.close();
 
