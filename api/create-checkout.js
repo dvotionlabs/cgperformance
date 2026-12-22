@@ -377,6 +377,9 @@ async function handler(req, res) {
     cancel_url: siteUrl + '/#services',
   };
 
+  // Prepaid coaching prices are advertised in GBP. Do not auto-convert them.
+  if (service.fallbackProductId) params.adaptive_pricing = { enabled: false };
+
   if (isSubscription) {
     /* Monthly services are collected by Bacs Direct Debit only. */
     params.payment_method_types = ['bacs_debit'];
