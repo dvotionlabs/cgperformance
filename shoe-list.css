@@ -1,0 +1,88 @@
+/* CG Performance footwear guide */
+:root{--filter-h:4.45rem}
+.guide-intro{display:grid;grid-template-columns:.94fr 1.06fr;align-items:center;gap:5%;padding-block:clamp(3.5rem,5vw,5.8rem)}
+.guide-intro h1{font-size:clamp(3.7rem,6.35vw,5.9rem);letter-spacing:-.057em;line-height:1.02;margin-bottom:1.65rem}
+.guide-intro p:not(.eyebrow){color:var(--soft);font-size:clamp(1rem,1.24vw,1.09rem);margin-top:1.1rem;line-height:1.64}
+.guide-intro .text-link{margin-top:1.65rem}
+.guide-intro figure{margin:0}
+.guide-intro figcaption{margin-top:.8rem;text-align:center;color:#58625a;font-size:.815rem}
+.guide-intro img{width:100%;height:auto}
+.category-guide{background:var(--mist);border-block:1px solid var(--line);padding-block:clamp(2.6rem,4.2vw,5rem)}
+.category-guide h2,.directory h2,#consult h2{font-size:clamp(1.9rem,2.75vw,2.65rem)}
+.category-guide .wrap>p{max-width:47rem;color:var(--soft);margin-top:1.1rem}
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin-top:2.1rem}
+.groups a{padding-top:1.25rem;border-top:1px solid #9eafa0}
+.groups h3{display:flex;gap:1rem;align-items:center;justify-content:space-between;font-size:1.45rem}
+.groups h3::after{content:"↓";color:var(--accent);font:1.5rem Arial,sans-serif;transition:transform .18s}
+.groups p{margin-top:.8rem;color:var(--soft);font-size:.965rem;line-height:1.6}
+.directory{padding-block:clamp(3rem,5vw,5.6rem)}
+.directory-title{display:flex;align-items:end;gap:2rem;justify-content:space-between;margin-bottom:1.3rem}
+.directory-title p,.source-note{font-size:.91rem;color:var(--soft);max-width:28rem}
+.filters{position:sticky;top:calc(var(--header) - 1px);z-index:2;background:#fff;display:flex;align-items:center;gap:clamp(.3rem,1.35vw,1.3rem);height:var(--filter-h);border-bottom:2px solid var(--ink)}
+.filters button{display:flex;align-items:center;font-size:.95rem;font-weight:700;height:2.65rem;padding:0 clamp(.6rem,1.24vw,1.5rem);border-radius:2rem}
+.filters button[aria-pressed=true]{color:white;background:var(--ink)}
+.sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.selection{border-top:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,31%) 1fr;gap:3%;padding-block:2.6rem;scroll-margin-top:var(--filter-h)}
+#early-shoes{border-top:0}
+.selection-title h3{font-size:clamp(1.56rem,2.35vw,2.2rem)}
+.selection-title p{font-size:.89rem;color:var(--accent);font-weight:700;margin-top:.55rem}
+.selection dl,.entry dd{margin:0}
+.entry{display:grid;grid-template-columns:33% 1fr;gap:1rem;align-items:baseline}
+.entry:not([hidden])+.entry{border-top:1px solid var(--line);margin-top:1.35rem;padding-top:1.35rem}
+.entry dt{font-size:.995rem;color:var(--soft)}
+.entry a,.entry strong{display:block;width:fit-content;font-size:clamp(1.08rem,1.45vw,1.32rem);font-weight:700;line-height:1.36;letter-spacing:-.032em}
+.entry a::after{content:"↗";font-family:Arial,sans-serif;color:var(--accent);display:inline-block;font-size:.95em;margin-left:.4em;font-weight:400}
+.entry a+a{margin-top:.35rem}
+.entry p{font-size:.925rem;color:var(--soft);margin-top:.6rem;max-width:31rem}
+.source-note{border-top:1px solid var(--line);padding-top:1.6rem;max-width:100%}
+#consult{background:var(--mist)}
+#consult .wrap{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding-block:clamp(3.5rem,5vw,5rem)}
+#consult p{color:var(--soft);margin-top:1rem;max-width:35rem}
+#consult .btn{flex:none}
+@media(hover:hover){
+  .entry a:hover,.groups a:hover h3{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
+  .groups a:hover h3::after{transform:translateY(4px)}
+  .filters button[aria-pressed=false]:hover{background:#ecf3ea}
+}
+@media(max-width:960px){
+  .guide-intro{gap:2%;grid-template-columns:1fr 1fr}
+  .guide-intro h1{font-size:5.9vw}
+  .directory-title p{max-width:23rem}
+  .selection{grid-template-columns:27% 1fr}
+  .entry{grid-template-columns:32% 1fr}
+}
+@media(max-width:740px){
+  :root{--filter-h:4rem}
+  .guide-intro{display:flex;flex-direction:column;align-items:stretch;padding:2.7rem 0 2rem;gap:1.9rem}
+  .guide-intro h1{font-size:clamp(2.48rem,12vw,4.15rem);margin-bottom:1.1rem}
+  .guide-intro p:not(.eyebrow){font-size:1rem;line-height:1.55;margin-top:.95rem}
+  .guide-intro .text-link{margin-top:1.2rem}
+  .guide-intro figure{max-width:29rem;align-self:center}
+  .guide-intro figcaption{margin-top:.25rem}
+  .groups,.directory-title,.selection,#consult .wrap{display:block}
+  .groups{margin-top:1.6rem}
+  .groups a{display:block;padding-top:1.1rem}
+  .groups a+a{margin-top:1.3rem}
+  .groups h3{font-size:1.3rem}
+  .groups p{margin-top:.5rem}
+  .directory-title p{margin-top:1.15rem;max-width:none}
+  .filters{justify-content:space-between;gap:0}
+  .filters button{font-size:.91rem;padding-inline:2.2vw}
+  .selection{padding-block:2rem}
+  .selection-title{margin-bottom:1.8rem}
+  .selection-title p{margin-top:.32rem}
+  .entry{gap:.75rem}
+  .entry dt{font-size:.925rem}
+  .entry dd a+a{margin-top:.7rem}
+  #consult .btn{margin-top:1.6rem}
+}
+@media(max-width:515px){
+  .entry{display:block}
+  .entry dt{font-size:.85rem;font-weight:700;margin-bottom:.55rem;color:var(--accent)}
+  .entry a,.entry strong{font-size:1.16rem}
+  .entry p{font-size:.94rem}
+}
+@media(max-width:375px){
+  .filters button{font-size:.795rem;padding-inline:1.85vw;height:2.25rem}
+  .guide-intro .eyebrow{font-size:.7rem;letter-spacing:.09em}
+}

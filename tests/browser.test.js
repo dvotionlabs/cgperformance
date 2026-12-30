@@ -60,6 +60,7 @@ function check(name, pass, detail) {
   check('each service offers an enquiry route', enquireLinks === 4, String(enquireLinks));
 
   // 7. Enquire button preselects the service
+  await page.locator("#in-person-training > summary").click();
   await page.locator('[data-enquire="pt-8-monthly"]').first().click();
   await page.waitForTimeout(700);
   const selected = await page.locator('#f-service').inputValue();
@@ -67,6 +68,7 @@ function check(name, pass, detail) {
 
   // 8. preserve typed data when another Enquire is pressed
   await page.locator('#f-name').fill('Test Person');
+  await page.locator('#online-coaching > summary').click();
   await page.locator('[data-enquire="online-coaching-monthly"]').first().click();
   await page.waitForTimeout(600);
   const keptName = await page.locator('#f-name').inputValue();
@@ -97,6 +99,7 @@ function check(name, pass, detail) {
 
   // 11. checkout button posts a service ID and follows the returned URL
   await page.goto(BASE, { waitUntil: 'networkidle' });
+  await page.locator("#session-packs > summary").click();
   const posted = [];
   page.on('request', (r) => {
     if (r.url().includes('/api/create-checkout')) posted.push(r.postData());
@@ -111,11 +114,12 @@ function check(name, pass, detail) {
   // 12. no secrets in anything the browser downloads
   const clientJs = await (await fetch(BASE + '/services.js')).text();
   const clientJs2 = await (await fetch(BASE + '/script.js')).text();
+  const uiJs = await (await fetch(BASE + '/coaching.js')).text();
   const html = await (await fetch(BASE + '/')).text();
   const secretPattern = /sk_(live|test)_|whsec_|price_[A-Za-z0-9]{10,}|re_[A-Za-z0-9]{10,}/;
   check(
     'no secret or Price ID in browser-delivered files',
-    !secretPattern.test(clientJs + clientJs2 + html)
+    !secretPattern.test(clientJs + clientJs2 + uiJs + html)
   );
 
   // 13. legacy pricing must not appear publicly

@@ -300,7 +300,7 @@ async function provisionPackPrice(stripe, service) {
   return product.default_price;
 }
 
-const ACTIVE_SITE_URL = 'https://cgperformance.vercel.app';
+const ACTIVE_SITE_URL = 'https://cgperformance.fit';
 
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');

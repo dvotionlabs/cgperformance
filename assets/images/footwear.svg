@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 620" width="1000" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">Anatomy of a running shoe</title>
+  <desc id="desc">Side view showing the heel counter around the back of the foot, the stack height under the heel, the rocker along the curved sole and the toe spring at the front.</desc>
+  <defs>
+    <linearGradient id="upper" x2=".08" y2="1">
+      <stop stop-color="#ebece7"/>
+      <stop offset=".42" stop-color="#fcfcf9"/>
+      <stop offset=".83" stop-color="#e9ece6"/>
+      <stop offset="1" stop-color="#bdc7bc"/>
+    </linearGradient>
+    <linearGradient id="counter" x2=".84" y2=".28">
+      <stop stop-color="#779575"/>
+      <stop offset=".32" stop-color="#aec4a6"/>
+      <stop offset="1" stop-color="#e1eade"/>
+    </linearGradient>
+    <linearGradient id="foam" x2=".03" y2="1">
+      <stop stop-color="#fefef9"/>
+      <stop offset=".37" stop-color="#f8faf4"/>
+      <stop offset=".72" stop-color="#e2e7dd"/>
+      <stop offset="1" stop-color="#bcc7b9"/>
+    </linearGradient>
+    <pattern id="knit" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-19)">
+      <path d="M1 0l2 3m2 1 2 3" stroke="#667366" stroke-width="1.45" stroke-linecap="round" opacity=".66"/>
+      <path d="M3 3l1-2m3 6 1-2" stroke="white" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="vent" width="13" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-23)">
+      <path d="M2 3h3m3 5h3" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M2 2h3m3 5h3" stroke="#49574a" stroke-width="2.5" stroke-linecap="round"/>
+    </pattern>
+    <pattern id="rib" width="4" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(26)">
+      <path d="M1 0v6" stroke="#273429" stroke-width="1" opacity=".46"/>
+    </pattern>
+    <pattern id="webbing" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-33)">
+      <path d="M0 2h6M0 5h6" stroke="#59685c" stroke-width="1.2" opacity=".76"/>
+    </pattern>
+    <path id="body" d="M109 343C91 301 94 267 107 222L121 157Q126 142 140 144C167 146 197 184 239 189C286 194 316 152 348 151Q374 148 415 178C471 215 547 255 610 273C678 291 752 291 831 312Q896 327 916 359L891 390 626 424 400 413 141 382Z"/>
+    <path id="support" d="M103 235C130 243 149 256 185 271C221 286 267 284 329 309Q361 322 378 354L337 367 108 355Q87 307 103 235Z"/>
+    <path id="saddle" d="M201 347C257 316 301 256 328 199Q336 175 348 169Q359 165 382 178Q470 235 611 276L627 298Q610 318 579 313Q549 304 528 306C505 309 472 349 455 390L412 382C436 338 462 313 476 294Q485 281 470 276L453 270Q441 266 431 278L350 367 310 362 393 261Q403 248 385 239L369 232Q359 228 348 242C316 290 273 330 248 350Z"/>
+    <g id="lace" stroke="#26322c" stroke-linejoin="round">
+      <path d="M14-29Q26-38 30-27L27-17 18-20Z" fill="#738174" stroke-width="1.7"/>
+      <ellipse rx="9.8" ry="8.5" fill="#7f9382" stroke-width="1.7"/>
+      <ellipse rx="6.8" ry="5.6" fill="#25322b" stroke="none"/>
+      <path d="M-4-1Q-1-26 10-34Q18-39 29-31Q31-29 29-25Q25-25 20-22Q15-17 6 2Q-1 6-4-1Z" stroke-width="2.2" fill="#fafbf8"/>
+      <path d="M-3-1Q1-26 11-34Q21-36 28-31L30-25Q20-26 16-19L6 1Q0 4-3-1Z" fill="url(#webbing)" stroke="none"/>
+      <path d="M1 0Q11-32 25-30" fill="none" stroke-width="1" stroke="#849287"/>
+    </g>
+    <g id="point">
+      <circle r="10" fill="#fff" stroke="#47734a" stroke-width="2.4"/>
+      <circle r="5.8" fill="#47734a"/>
+    </g>
+  </defs>
+
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- Reference plane and height dimensions -->
+    <g fill="none" stroke="#829b81" stroke-width="1.7">
+      <path d="M185 465H861" stroke-dasharray="7 8"/>
+      <path d="M41 339H138M42 465H185M894 388H957M861 465H957"/>
+      <path d="M54 339V465M945 388V465M48 345l12-12m-12 138 12-12m879 12 12-12m-12-65 12-12" stroke="#47734a" stroke-width="2.5"/>
+    </g>
+    <!-- Tongue, lining and heel loop -->
+    <g stroke="#253028" stroke-width="2.8">
+      <path d="M308 183L337 111Q342 100 362 105Q374 109 388 129C419 173 516 231 620 271L617 289Z" fill="#526257"/>
+      <path d="M340 105Q371 99 383 121C416 175 518 227 621 269L614 282Q500 244 391 166Q378 158 369 137Q361 119 335 118Z" fill="#d5ded2" stroke-width="2"/>
+      <path d="M345 110Q369 106 381 129Q394 150 413 164" fill="none" stroke="#647469" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <path d="M121 194C100 165 85 149 83 132Q81 115 97 114Q119 114 137 173L130 180Q103 121 96 127Q91 137 125 171Z" fill="#7e9d7b"/>
+      <path d="M92 120Q107 118 132 175" fill="none" stroke-width="1.3"/>
+      <path d="M130 155Q141 130 171 146Q219 181 260 176Q298 168 320 150Q351 135 361 167L242 235Z" fill="#38433d"/>
+      <path d="M148 145Q166 144 192 163Q253 205 325 155" fill="none" stroke="#9ba89f" stroke-width="3"/>
+    </g>
+    <!-- Engineered mesh, perforations and collar -->
+    <g stroke="#253028">
+      <use xlink:href="#body" fill="url(#upper)" stroke-width="3.4"/>
+      <use xlink:href="#body" fill="url(#knit)" stroke="none"/>
+      <path d="M525 367Q559 311 618 313Q718 316 819 338Q734 369 525 367ZM267 312Q326 275 364 243L376 251Q349 299 267 312ZM373 343Q411 299 452 285L460 292Q442 327 410 349Z" fill="url(#vent)" stroke="none" opacity=".74"/>
+      <path d="M625 288Q683 303 764 312L790 320Q709 313 646 304ZM542 379Q735 370 832 345L816 356Q711 382 542 379Z" fill="url(#rib)" stroke="none"/>
+      <path d="M115 185L121 157Q126 142 140 144C167 146 197 184 239 189C286 194 316 152 348 151L344 185C307 198 281 226 237 223C190 220 157 186 115 185Z" fill="#d7ded4" stroke-width="2"/>
+      <path d="M120 180Q141 178 192 203Q249 231 306 195L341 178M128 155Q141 147 171 167Q224 208 265 193Q278 191 316 169" fill="none" stroke-width="1.6" stroke-dasharray="3 4" stroke="#57685b"/>
+      <path d="M122 191C159 196 191 229 237 230Q277 233 308 208Q283 248 242 258Q172 257 122 191Z" fill="url(#vent)" opacity=".6" stroke="none"/>
+      <path d="M114 189Q205 225 245 298L280 306Q183 212 114 189Z" fill="#d5dfd2" stroke-width="1.5"/>
+      <path d="M119 169Q142 179 156 214L184 283L114 268 104 231Z" fill="#e4e9df" stroke-width="2.1"/>
+      <path d="M121 177L132 181Q148 205 159 261L112 244Z" fill="url(#rib)" stroke="none"/>
+      <path d="M118 184L110 230M143 205L161 258" fill="none" stroke-dasharray="3 4" stroke-width="1.5"/>
+    </g>
+    <!-- Bonded midfoot reinforcement and eye stay -->
+    <g stroke="#354339" stroke-width="2">
+      <use xlink:href="#saddle" fill="#dce5d8" />
+      <use xlink:href="#saddle" fill="url(#rib)" opacity=".3" stroke="none"/>
+      <path d="M229 344Q311 281 341 216Q349 202 361 209Q458 266 606 297M328 358L411 258M425 378Q453 323 499 287" fill="none" stroke="#899b89" stroke-width="2.2"/>
+      <path d="M351 160Q361 151 377 158Q477 227 603 266Q622 274 625 286Q619 303 593 300C484 267 415 234 347 195Q331 185 351 160Z" fill="#f6f8f2"/>
+      <path d="M348 177Q349 162 365 162Q373 162 383 170M353 192Q488 265 598 295L611 293" fill="none" stroke-dasharray="3 4" stroke-width="1.4"/>
+      <circle cx="355" cy="178" r="5" fill="#586558"/>
+      <use xlink:href="#lace" transform="translate(383 191) rotate(-10)"/>
+      <use xlink:href="#lace" transform="translate(426 215) rotate(-6)"/>
+      <use xlink:href="#lace" transform="translate(469 235) rotate(-4)"/>
+      <use xlink:href="#lace" transform="translate(513 253)"/>
+      <use xlink:href="#lace" transform="translate(556 269) rotate(6)"/>
+      <use xlink:href="#lace" transform="translate(597 283) rotate(13) scale(.94 .86)"/>
+    </g>
+    <!-- Moulded heel and toe guard -->
+    <g stroke="#2d3c31" stroke-width="2.5">
+      <use xlink:href="#support" fill="url(#counter)"/>
+      <path d="M102 242C177 274 171 279 226 286Q322 298 350 330M103 251Q161 282 197 288Q311 303 337 328" fill="none" stroke-width="1.4" stroke-dasharray="3 5"/>
+      <path d="M98 264Q155 303 275 316Q299 320 317 332Q159 319 97 282Z" fill="#6e906f" stroke-width="1.6"/>
+      <path d="M99 293Q163 325 297 337L320 352 110 335Z" fill="url(#rib)" stroke="none"/>
+      <path d="M736 382Q784 372 820 343Q852 318 888 337Q911 348 917 361L860 388Z" fill="#dce5d7"/>
+      <path d="M792 370Q855 318 900 351M818 365Q867 335 897 354" stroke="#647664" stroke-dasharray="3 5" stroke-width="1.6" fill="none"/>
+    </g>
+    <!-- Sculpted foam and segmented rubber outsole -->
+    <g stroke="#263229" stroke-width="3">
+      <path d="M87 318C144 345 257 339 353 356C444 372 468 388 571 390C705 393 849 373 900 357Q917 350 922 363Q930 384 886 403Q830 430 732 448Q663 462 573 462H505C453 462 414 443 363 443C321 443 272 463 231 463H171Q132 462 105 441Q92 429 90 402L80 341Q78 323 87 318Z" fill="url(#foam)"/>
+      <path d="M86 341Q152 359 303 364C438 371 423 405 594 403Q813 393 917 362Q837 400 608 413C424 420 449 388 308 386Q149 385 87 358Z" fill="#d4dfd0" stroke-width="1.7"/>
+      <path d="M88 328Q152 355 321 357M108 340Q171 356 268 356M584 396Q730 395 852 373" fill="none" stroke="#81957b" stroke-width="1.6"/>
+      <path d="M88 366Q144 389 249 391Q352 394 385 414Q313 403 227 406Q144 406 93 386Z" fill="#91ab8b" stroke-width="2"/>
+      <path d="M96 375Q157 395 240 395Q314 395 355 406" fill="none" stroke="#f4f6eb" stroke-width="2"/>
+      <path d="M97 397Q170 424 262 416Q351 407 419 427Q492 449 632 436Q811 421 894 391Q778 446 577 452L459 446Q311 421 241 448Q130 459 99 421Z" fill="#ced8ca" stroke="none"/>
+      <path d="M96 398Q182 426 285 415C382 403 412 433 505 434Q748 439 886 390M99 408Q178 435 302 423M145 428Q203 442 259 434M520 443Q673 448 791 417" fill="none" stroke-width="1.6" stroke="#657469"/>
+      <path d="M94 413Q124 444 209 444L245 443L250 454L256 442L307 434 321 447Q282 451 247 463Q242 465 227 465H186L181 459L178 465H151Q106 456 94 413Z" fill="#364339"/>
+      <path d="M315 434Q369 426 422 437L455 445Q470 449 499 449L504 463Q475 465 445 456Q376 435 325 445Z" fill="#849780" stroke-width="2"/>
+      <path d="M506 449L557 451 564 461 568 451 626 449 633 459 637 448 693 443 700 452 704 442 762 432 767 441 772 430 826 417 831 423 834 413C867 403 895 391 903 368Q916 345 924 359Q934 384 892 403Q788 456 625 465H513Z" fill="#354239"/>
+      <path d="M114 440Q148 457 175 454M191 456H235M262 452L301 442M517 456L551 457M578 458L622 455M648 454L691 449M715 447L756 438M781 435L816 424M844 416Q884 402 907 383" fill="none" stroke-width="2.2" stroke="#97aa96"/>
+    </g>
+    <!-- Leaders and feature labels -->
+    <g fill="none" stroke="#fff" stroke-width="6">
+      <path id="leaders" d="M197 90L197 116 157 156V283M819 526H791L733 468V447"/>
+      <path d="M805 90H839L945 196V426M182 526H130L54 450V402" stroke="#47734a" stroke-width="2.7"/>
+      <use xlink:href="#leaders" stroke="#47734a" stroke-width="2.7"/>
+    </g>
+    <use xlink:href="#point" x="157" y="283"/>
+    <use xlink:href="#point" x="945" y="426"/>
+    <use xlink:href="#point" x="54" y="402"/>
+    <use xlink:href="#point" x="733" y="447"/>
+    <g fill="#263c2a" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="bold" letter-spacing="-.65">
+      <text x="197" y="76" text-anchor="middle">Heel counter</text>
+      <text x="805" y="76" text-anchor="middle">Toe spring</text>
+      <text x="182" y="568" text-anchor="middle">Heel stack</text>
+      <text x="819" y="568" text-anchor="middle">Rocker</text>
+    </g>
+  </g>
+</svg>

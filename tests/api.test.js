@@ -87,7 +87,7 @@ const goodHeaders = { origin: 'https://cgperformance.fit', host: 'cgperformance.
 (async () => {
   process.env.SITE_URL = 'https://cgperformance.fit';
 
-  check('checkout returns to the active Vercel website', ACTIVE_SITE_URL === 'https://cgperformance.vercel.app');
+  check('checkout returns to the CG Performance domain', ACTIVE_SITE_URL === 'https://cgperformance.fit');
   for (const id of ['pt-3-pack', 'pt-10-pack']) {
     const service = SERVICES[id];
     let saved = null;

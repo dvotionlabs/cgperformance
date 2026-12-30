@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vercel dev",
     "serve": "node tests/dev-server.js",
-    "test": "node tests/api.test.js",
+    "test": "node tests/homepage.test.js && node tests/footwear.test.js && node tests/api.test.js",
     "test:browser": "node tests/browser.test.js",
     "lint:html": "npx --yes html-validate index.html privacy.html terms.html enquiry-success.html payment-submitted.html 404.html",
     "check:placeholders": "grep -rn \"PLACEHOLDER\\|to be confirmed\" --include=*.html --include=*.js . ; true"
