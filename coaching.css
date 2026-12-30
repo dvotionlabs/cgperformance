@@ -71,7 +71,11 @@ h1{font-size:clamp(2.6rem,4.28vw,4.1rem);line-height:1.045;max-width:11.1em;lett
 .features h2{font-size:clamp(1.22rem,1.76vw,1.65rem);letter-spacing:-.03em;line-height:1.13;margin-bottom:.36rem}
 .features span{display:inline-block;font-size:.875rem;letter-spacing:-.01em;font-weight:700;text-decoration:underline;text-underline-offset:.3em}
 /* Movement restoration */
-.method-link{margin-top:1.15rem;color:#294f32;font-size:.98rem}
+.hero-links{display:flex;flex-wrap:wrap;align-items:center;gap:.85rem 1.35rem;margin-top:1.35rem}
+.method-link{color:#294f32;font-size:.98rem}
+@media(max-width:960px){
+  .hero-links{flex-direction:column;align-items:flex-start}
+}
 .philosophy{background:#10241e;color:white;--accent:#b9d9b7;padding-block:clamp(3.25rem,5.4vw,5.4rem)}
 .philosophy-layout{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,53fr);gap:1.75rem 7%;align-items:start;grid-template-rows:auto 1fr}
 .philosophy-heading h2{font-size:clamp(2.15rem,3.55vw,3.3rem);max-width:10em;line-height:1.08}
