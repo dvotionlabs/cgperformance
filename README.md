@@ -200,8 +200,9 @@ Twitter tags in `index.html`.
 Full instructions are in [STRIPE_SETUP.md](STRIPE_SETUP.md). In short:
 
 Every service on the site, monthly or one time, is bought through the same
-serverless function. There are no Stripe Payment Links to manage. Create the
-Prices in Stripe and add the Price IDs as environment variables in Vercel:
+serverless function. There are no Stripe Payment Links to manage. Configure the
+following environment variables in Vercel. The two pack Price IDs and the
+Initial Consultation Price ID are optional.
 
 ```
 STRIPE_SECRET_KEY
@@ -209,26 +210,24 @@ STRIPE_PRICE_PT_4_MONTHLY
 STRIPE_PRICE_PT_8_MONTHLY
 STRIPE_PRICE_PT_12_MONTHLY
 STRIPE_PRICE_ONLINE_MONTHLY
-STRIPE_PRICE_VIRTUAL_4_MONTHLY
-STRIPE_PRICE_VIRTUAL_8_MONTHLY
-STRIPE_PRICE_VIRTUAL_12_MONTHLY
 STRIPE_PRICE_PT_3_PACK
 STRIPE_PRICE_PT_10_PACK
 STRIPE_PRICE_MOVEMENT_ANALYSIS
+STRIPE_PRICE_INITIAL_CONSULTATION
 SITE_URL
 ```
 
 The browser never sees a Price ID. It sends a service ID such as
 `pt-8-monthly`, and the function looks up the matching Price on the server.
 
-Monthly services are created as Bacs Direct Debit subscriptions. Packs and the
-consultation are created as one time payments using whichever payment methods
-are enabled in your Stripe Dashboard, so turning on Apple Pay or Google Pay
-there needs no change here.
+The four monthly services use Bacs Direct Debit, including Online Coaching at
+£200 a month. The four one-off services use the payment methods enabled in
+Stripe. They include two session packs and two distinct £150 appointments,
+Initial Consultation and Movement Strategy Analysis.
 
-If a Price ID is missing, the button does not break. It reports that the
-service cannot be bought online yet and points the visitor at the enquiry form,
-which sits directly beneath every price list.
+If an optional Price ID is missing, the function creates or reuses a stable
+Stripe product and its default Price at checkout. A missing required Price ID
+directs the visitor to the enquiry form beneath the price list.
 
 ---
 
@@ -330,10 +329,10 @@ allowlist, which services accept promotion codes, the rejection of bad requests,
 and the enquiry validation, honeypot, escaping and rate limiting.
 
 There is also a browser test suite covering the rendered site: the price
-integrity check, the Virtual Coaching selector, the Enquire buttons, form
-validation, mobile navigation, keyboard access and the pages with JavaScript
-turned off. It needs Playwright, which is kept out of the project dependencies
-so that deployments stay small:
+integrity check, the Enquire buttons, form validation, mobile navigation,
+keyboard access and the pages with JavaScript turned off. It needs
+Playwright, which is kept out of the project dependencies so that deployments
+stay small:
 
 ```bash
 npm install --no-save playwright && npx playwright install chromium

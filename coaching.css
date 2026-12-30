@@ -72,18 +72,31 @@ h1{font-size:clamp(2.6rem,4.28vw,4.1rem);line-height:1.045;max-width:11.1em;lett
 .features span{display:inline-block;font-size:.875rem;letter-spacing:-.01em;font-weight:700;text-decoration:underline;text-underline-offset:.3em}
 /* Movement restoration */
 .method-link{margin-top:1.15rem;color:#294f32;font-size:.98rem}
-.method-intro{max-width:49rem;color:var(--soft);margin:1.2rem 0 2.25rem;font-size:1.065rem}
+.philosophy{background:#10241e;color:white;--accent:#b9d9b7;padding-block:clamp(3.25rem,5.4vw,5.4rem)}
+.philosophy-layout{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,53fr);gap:1.75rem 7%;align-items:start;grid-template-rows:auto 1fr}
+.philosophy-heading h2{font-size:clamp(2.15rem,3.55vw,3.3rem);max-width:10em;line-height:1.08}
+.philosophy-intro{max-width:23em;font-size:clamp(1.04rem,1.48vw,1.235rem);line-height:1.5;color:#c2dec4;margin-top:1.15rem}
+.philosophy-copy{grid-area:1/2/3/3;font-size:clamp(1rem,1.27vw,1.09rem);line-height:1.58;color:#e2ece5}
+.philosophy-copy p+p{margin-top:1em}
+.philosophy strong{color:white}
+.philosophy-copy em{color:#f2faf3}
+.philosophy .philosophy-next{display:inline-flex;gap:.65rem;align-items:center;justify-self:start;color:var(--accent);padding:.55rem 0;margin-block:-.55rem;text-underline-offset:.33em}
+.philosophy .philosophy-next:hover{color:white}
+.philosophy :focus-visible{outline-color:white}
+.learn h2{margin-bottom:2.25rem}
+@media(max-width:840px){
+  .philosophy-layout{display:flex;flex-direction:column;gap:1.5rem}
+  .philosophy-heading h2{max-width:13em}
+  .philosophy-copy{max-width:40rem}
+}
 .process{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1.2rem,1.85vw,1.75rem)}
 .process article{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:.85rem;align-content:start}
 .process img{aspect-ratio:1.32;object-position:center;width:100%;border-radius:calc(var(--radius) * .8);margin-bottom:.45rem}
 .process article:nth-child(2) img{object-position:50% 39%}
 .process article:nth-child(4) img{object-position:50% 25%}
 .process h3{line-height:1.19;font-size:clamp(1.19rem,1.65vw,1.4rem);max-width:9em;align-self:start}
-.process p,.method-more details p{line-height:1.6;color:var(--soft);font-size:.965rem}
-.method-more{display:flex;align-items:start;margin-top:2.5rem;gap:3rem;justify-content:space-between}
-.method-more details{border-top:1px solid var(--line);width:min(100%,47rem)}
-.method-more details p{padding-bottom:1rem}
-.method-more .btn{flex:none;margin-top:.6rem}
+.process p{line-height:1.6;color:var(--soft);font-size:.965rem}
+.method-prices{margin-top:2.5rem}
 @media(max-width:1050px){
   .process{grid-template-columns:1fr 1fr;gap:2rem}
   .process img{aspect-ratio:1.7}
@@ -91,9 +104,8 @@ h1{font-size:clamp(2.6rem,4.28vw,4.1rem);line-height:1.045;max-width:11.1em;lett
 }
 @media(max-width:740px){
   .intro .eyebrow{font-size:.7rem;letter-spacing:.105em}
-  .method-more{display:grid;gap:1.25rem;justify-items:start;margin-top:1.75rem}
-  .method-more details{width:100%}
-  .method-intro{font-size:1rem;margin-bottom:1.8rem}
+  .method-prices{margin-top:1.75rem}
+  .learn h2{margin-bottom:1.8rem}
   .process{gap:1.65rem 1.15rem}
   .process img{aspect-ratio:1.5}
   .process h3{font-size:1.2rem}
@@ -150,7 +162,7 @@ details[open]>summary .toggle{color:var(--accent)}
 .btn:disabled{opacity:.63;cursor:wait}
 /* About and studio details */
 .duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:7%}
-.section:nth-child(odd){background:var(--mist)}
+.services,.locations,.enquire{background:var(--mist)}
 .bio>p:not(.eyebrow),.locations p:not(.eyebrow),.contact-copy p{color:var(--soft);margin-top:1.2rem}
 .education,.faq{margin-top:1.75rem;border-top:1px solid var(--line)}
 .education p,.education ul,.faq-body{color:var(--soft);padding:0 0 1rem}

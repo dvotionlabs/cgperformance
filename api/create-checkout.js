@@ -3,11 +3,11 @@
  * --------------------------------
  * Creates a Stripe Checkout Session for every purchasable service:
  *   - monthly services, as Bacs Direct Debit subscriptions
- *   - session packs and the consultation, as one time payments
+ *   - session packs and consultations, as one time payments
  *
  * The browser sends one thing only: a public service ID. Everything that
  * affects money is resolved here:
- *   - use the configured Stripe Price, or provision a stable prepaid pack when missing; in-person amounts are enforced server-side
+ *   - use the configured Stripe Price, or provision an eligible one-off product and enforce the advertised amount
  *   - the billing date is calculated here in Europe/London
  *   - promotion code eligibility is decided here
  *
@@ -68,32 +68,25 @@ const SERVICES = {
     terms: MONTHLY_TERMS,
   },
   'online-coaching-monthly': {
+    amount: 20000,
     mode: 'subscription',
     priceEnv: 'STRIPE_PRICE_ONLINE_MONTHLY',
     description: 'CG Performance | Online Coaching',
     allowPromotionCodes: false,
     terms: ONLINE_TERMS,
   },
-  'virtual-4-monthly': {
-    mode: 'subscription',
-    priceEnv: 'STRIPE_PRICE_VIRTUAL_4_MONTHLY',
-    description: 'CG Performance | 4 Virtual Coaching Sessions Monthly',
+  'initial-consultation': {
+    amount: 15000,
+    fallbackProductId: 'cgp_initial_consultation',
+    fallbackMetadataKey: 'cg_performance_service',
+    mode: 'payment',
+    priceEnv: 'STRIPE_PRICE_INITIAL_CONSULTATION',
+    description: 'CG Performance | Initial Consultation',
     allowPromotionCodes: false,
-    terms: MONTHLY_TERMS,
-  },
-  'virtual-8-monthly': {
-    mode: 'subscription',
-    priceEnv: 'STRIPE_PRICE_VIRTUAL_8_MONTHLY',
-    description: 'CG Performance | 8 Virtual Coaching Sessions Monthly',
-    allowPromotionCodes: false,
-    terms: MONTHLY_TERMS,
-  },
-  'virtual-12-monthly': {
-    mode: 'subscription',
-    priceEnv: 'STRIPE_PRICE_VIRTUAL_12_MONTHLY',
-    description: 'CG Performance | 12 Virtual Coaching Sessions Monthly',
-    allowPromotionCodes: false,
-    terms: MONTHLY_TERMS,
+    terms:
+      'A one-off online consultation arranged by appointment. This payment does not start a subscription. ' +
+      'Appointments cancelled with less than 24 hours of notice are charged in full and cannot be rescheduled.',
+    confirmation: 'CG Performance will contact you to arrange your initial consultation.',
   },
   'pt-3-pack': {
     amount: 45000,
@@ -267,14 +260,17 @@ async function checkoutLineItem(stripe, priceId, service) {
   return { ...item, price_data: priceData };
 }
 
-/* Only the two allowlisted prepaid packs may provision their own Stripe product.
+/* Only the prepaid packs and initial consultation can create a Stripe product.
  * A deterministic product ID and idempotency key prevent duplicates and keep the
  * product/price reusable in the same Stripe account as the existing checkout.
  */
-async function provisionPackPrice(stripe, service) {
+async function provisionOneTimePrice(stripe, service) {
   if (service.mode !== 'payment' || !service.fallbackProductId || !Number.isInteger(service.amount)) {
-    throw new Error('No prepaid pack fallback configured.');
+    throw new Error('No one-time product fallback configured.');
   }
+  // Preserve the original metadata and idempotency keys for existing packs.
+  const key = service.fallbackMetadataKey || 'cg_performance_pack';
+  const prefix = key === 'cg_performance_pack' ? 'cg-pack-create-' : 'cg-service-create-';
   let product;
   try {
     product = await stripe.products.retrieve(service.fallbackProductId);
@@ -285,17 +281,17 @@ async function provisionPackPrice(stripe, service) {
         id: service.fallbackProductId,
         name: service.description,
         default_price_data: { currency: 'gbp', unit_amount: service.amount },
-        metadata: { cg_performance_pack: service.fallbackProductId },
-      }, { idempotencyKey: 'cg-pack-create-' + service.fallbackProductId });
+        metadata: { [key]: service.fallbackProductId },
+      }, { idempotencyKey: prefix + service.fallbackProductId });
     } catch (createError) {
       // Another request may have created the same product concurrently.
       if (createError.code !== 'resource_already_exists') throw createError;
       product = await stripe.products.retrieve(service.fallbackProductId);
     }
   }
-  if (!product.active || product.metadata?.cg_performance_pack !== service.fallbackProductId ||
+  if (!product.active || product.metadata?.[key] !== service.fallbackProductId ||
       typeof product.default_price !== 'string') {
-    throw new Error('Prepaid pack product or default price could not be verified.');
+    throw new Error('One-time product or default price could not be verified.');
   }
   return product.default_price;
 }
@@ -411,12 +407,12 @@ async function handler(req, res) {
      */
     params.payment_intent_data = { description: service.description };
     params.custom_text.submit = {
-      message: 'CG Performance will contact you to arrange your sessions.',
+      message: service.confirmation || 'CG Performance will contact you to arrange your sessions.',
     };
   }
 
   try {
-    const resolvedPriceId = priceId || await provisionPackPrice(stripe, service);
+    const resolvedPriceId = priceId || await provisionOneTimePrice(stripe, service);
     params.line_items = [await checkoutLineItem(stripe, resolvedPriceId, service)];
     let session;
     try {
@@ -456,4 +452,4 @@ async function handler(req, res) {
 module.exports = handler;
 
 /* Exposed for the local test script only. Not used at runtime. */
-module.exports.internals = { SERVICES, nextFirstOfMonthUnix, londonParts, checkoutLineItem, provisionPackPrice, ACTIVE_SITE_URL };
+module.exports.internals = { SERVICES, nextFirstOfMonthUnix, londonParts, checkoutLineItem, provisionOneTimePrice, ACTIVE_SITE_URL };

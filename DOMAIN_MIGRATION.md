@@ -17,8 +17,9 @@ changed by this repository, and the Wix plan is never cancelled by any script.
 1. Deploy this repository to Vercel. Every push produces a preview URL such as
    `cgperformance-abc123.vercel.app`.
 2. Test the whole site on that URL: all pages, the enquiry form, every Stripe
-   test mode Checkout, the Virtual Coaching selector, the redirects, mobile
-   layout and keyboard navigation.
+   test mode Checkout, the redirects, mobile layout and keyboard navigation.
+   Verify that Online Coaching shows £200 a month and that Initial Consultation
+   and Movement Strategy Analysis each show £150 as separate one-off purchases.
 3. Set `SITE_URL` in the Vercel Preview environment to the preview URL so Stripe
    redirects come back to the right place while testing.
 4. Do not touch DNS until this stage is genuinely finished.

@@ -89,7 +89,11 @@ domain, but remember to set them back to `cgperformance.fit` before launch.
 
 ## 4. Create the recurring products and prices
 
-For the five in-person options, the server also checks the public amount against the existing Price and uses that Price's product with the updated amount if necessary. Existing subscriptions are unaffected.
+For all four subscriptions, both packs and the Initial Consultation, the server
+checks the configured Price against the public amount. If the amount has changed,
+Checkout uses the same Stripe product with the updated amount. Existing
+subscriptions keep their original Prices. Movement Strategy Analysis uses its
+configured Price directly.
 
 Go to **Product catalogue, Add product** and create each of these. For every one:
 
@@ -103,10 +107,7 @@ Go to **Product catalogue, Add product** and create each of these. For every one
 | CG Performance \| 4 In Person Sessions Monthly       | £600.00       | `STRIPE_PRICE_PT_4_MONTHLY`      |
 | CG Performance \| 8 In Person Sessions Monthly       | £1,160.00       | `STRIPE_PRICE_PT_8_MONTHLY`      |
 | CG Performance \| 12 In Person Sessions Monthly      | £1,680.00     | `STRIPE_PRICE_PT_12_MONTHLY`     |
-| CG Performance \| Online Coaching                    | £350.00       | `STRIPE_PRICE_ONLINE_MONTHLY`    |
-| CG Performance \| 4 Virtual Coaching Sessions Monthly | £400.00      | `STRIPE_PRICE_VIRTUAL_4_MONTHLY` |
-| CG Performance \| 8 Virtual Coaching Sessions Monthly | £800.00      | `STRIPE_PRICE_VIRTUAL_8_MONTHLY` |
-| CG Performance \| 12 Virtual Coaching Sessions Monthly | £1,200.00   | `STRIPE_PRICE_VIRTUAL_12_MONTHLY` |
+| CG Performance \| Online Coaching                    | £200.00       | `STRIPE_PRICE_ONLINE_MONTHLY`    |
 
 Useful product descriptions, which appear on the Checkout page and on invoices:
 
@@ -114,7 +115,6 @@ Useful product descriptions, which appear on the Checkout page and on invoices:
 - 8 In Person: as above with eight sessions.
 - 12 In Person: as above with twelve sessions.
 - Online Coaching: `Individual monthly training programme with one monthly review call. One month of written notice is required to cancel.`
-- Virtual Coaching: `Live one to one coaching by video call, 60 minutes per session. Unused sessions expire at the end of the calendar month. One month of written notice is required to cancel.`
 
 Do **not** enable free trials, customer chosen pricing or adjustable quantities
 on any of these.
@@ -127,33 +127,40 @@ product ID (`prod_...`).
 
 ## 5. Create the one time products and prices
 
-Same place, but with type **One off**. The two prepaid packs can also be provisioned automatically on their first checkout when their Price environment variables are absent. They use deterministic product IDs in the existing CG Performance Stripe account and reuse the default Price on subsequent checkouts.
+For manual setup, use the same page and choose **One off**. Set up Movement
+Strategy Analysis manually. For either prepaid pack or the Initial Consultation,
+you can leave the corresponding Price variable unset. The first checkout then
+creates or reuses that service’s product in the CG Performance Stripe account.
+Subsequent checkouts use the same product ID and its default Price.
 
 | Product name                                              | Price     | Environment variable             |
 | --------------------------------------------------------- | --------- | -------------------------------- |
 | CG Performance \| 3 Session In Person Pack                 | £450.00   | `STRIPE_PRICE_PT_3_PACK`         |
 | CG Performance \| 10 Session In Person Pack                | £1,500.00 | `STRIPE_PRICE_PT_10_PACK`        |
 | CG Performance \| Movement Strategy Analysis Consultation  | £150.00   | `STRIPE_PRICE_MOVEMENT_ANALYSIS` |
+| CG Performance \| Initial Consultation                    | £150.00   | `STRIPE_PRICE_INITIAL_CONSULTATION` |
 
 Suggested descriptions:
 
 - 3 Session Pack: `Three 60 minute in person sessions. Valid for one month from the date of purchase.`
 - 10 Session Pack: `Ten 60 minute in person sessions. Valid for three months from the date of purchase.`
 - Movement Strategy Analysis: `A 60 minute movement assessment and coaching consultation. Not a medical diagnosis or physiotherapy assessment.`
+- Initial Consultation — `A one-off online appointment to discuss your training goals and decide how to get started.`
 
 ---
 
 ## 6. One time services
 
-There are **no Stripe Payment Links to create**. The session packs and the
-consultation are bought through the same Checkout function as the monthly
+There are **no Stripe Payment Links to create**. The session packs and both
+consultations are bought through the same Checkout function as the monthly
 services, so everything on the website behaves the same way and there is only
 one place to configure.
 
 What this means in practice:
 
-- Copy the Price ID of each one time product, exactly as for the monthly ones,
-  and add it to Vercel using the variable names in the table above.
+- Add the Price ID of each manually configured product to Vercel using the
+  variable names in the table above. Give each £150 consultation its own
+  product and Price so clients see the correct service at checkout.
 - Payment methods for one time purchases are whatever you have enabled under
   **Settings, Payments, Payment methods**. Card is on by default. Turning on
   Apple Pay and Google Pay there makes them appear at Checkout with no change
@@ -162,8 +169,8 @@ What this means in practice:
   clear, which is the wrong fit for a pack somebody wants to book against this
   week.
 - Promotion codes are enabled for the 10 Session Pack and switched off for the
-  3 Session Pack and the consultation. This is set in the function, not in the
-  Dashboard.
+  3 Session Pack and both consultations. The Checkout function controls this
+  setting.
 
 ## 7. Add the environment variables to Vercel
 
@@ -176,20 +183,18 @@ In Vercel, open the project, then **Settings, Environment Variables**. Add:
 | `STRIPE_PRICE_PT_8_MONTHLY`        | `price_...`                                |
 | `STRIPE_PRICE_PT_12_MONTHLY`       | `price_...`                                |
 | `STRIPE_PRICE_ONLINE_MONTHLY`      | `price_...`                                |
-| `STRIPE_PRICE_VIRTUAL_4_MONTHLY`   | `price_...`                                |
-| `STRIPE_PRICE_VIRTUAL_8_MONTHLY`   | `price_...`                                |
-| `STRIPE_PRICE_VIRTUAL_12_MONTHLY`  | `price_...`                                |
-| `STRIPE_PRICE_PT_3_PACK`           | `price_...`                                |
-| `STRIPE_PRICE_PT_10_PACK`          | `price_...`                                |
+| `STRIPE_PRICE_PT_3_PACK`           | Optional `price_...`                       |
+| `STRIPE_PRICE_PT_10_PACK`          | Optional `price_...`                       |
 | `STRIPE_PRICE_MOVEMENT_ANALYSIS`   | `price_...`                                |
+| `STRIPE_PRICE_INITIAL_CONSULTATION` | Optional `price_...`                      |
 | `SITE_URL`                         | `https://cgperformance.fit`, or the preview URL while testing |
 
 Use the test Price IDs in the Preview and Development environments, and the live
 Price IDs in Production. Redeploy after changing any variable, since functions
 read them at runtime from the deployment's configuration.
 
-If a Price ID is missing, the matching button does not break. The function
-returns a clear message and the visitor is pointed at the enquiry form.
+If a required Price ID is missing, the function displays a message directing
+the visitor to the enquiry form.
 
 ---
 
@@ -199,12 +204,13 @@ returns a clear message and the visitor is pointed at the enquiry form.
 
 - It accepts **POST only** and rejects any request that did not come from the
   CG Performance site.
-- It accepts **one field**, `serviceId`, and only the ten values in its own
+- It accepts **one field**, `serviceId`, and only the eight values in its own
   server side allowlist.
-- It maps that ID to a Price ID held in an environment variable. The browser
-  never sees, sends or influences a Price ID, an amount, a discount or a date.
+- It looks up the Price ID on the server. For the packs and Initial
+  Consultation, it can also provision the Price as described in section 5.
+  The browser sends no Price ID, amount, discount or billing date.
 - Monthly services are created in `subscription` mode, restricted to
-  `bacs_debit`. Packs and the consultation are created in `payment` mode using
+  `bacs_debit`. Packs and both consultations are created in `payment` mode using
   the payment methods enabled on the account. Either way there is one line item
   at quantity 1 with quantity adjustment off.
 - It passes the terms of that specific service to Stripe, so they appear on the
@@ -223,12 +229,10 @@ Promotion code entry:
 | `pt-8-monthly`            | Enabled         |
 | `pt-12-monthly`           | Enabled         |
 | `online-coaching-monthly` | Disabled        |
-| `virtual-4-monthly`       | Disabled        |
-| `virtual-8-monthly`       | Disabled        |
-| `virtual-12-monthly`      | Disabled        |
 | `pt-3-pack`               | Disabled        |
 | `pt-10-pack`              | Enabled         |
 | `movement-strategy-analysis` | Disabled     |
+| `initial-consultation`    | Disabled        |
 
 ### Billing on the first of the month
 
@@ -349,7 +353,7 @@ their states automatically, without waiting for real Bacs timings.
 
 ### 10.2 Checkout, one service at a time
 
-For each of the seven recurring services:
+Test all four monthly services, including Online Coaching at £200 per month.
 
 - [ ] The button opens Stripe Checkout with the correct service name and price.
 - [ ] Bacs Direct Debit is the only payment method offered.
@@ -379,14 +383,13 @@ For each of the seven recurring services:
 - [ ] The DD8 code reduces DD8 from £960 to £760, and is refused elsewhere.
 - [ ] The DD12 code reduces DD12 from £1,380 to £1,080, and is refused elsewhere.
 - [ ] The 10 Session Pack code reduces £1,250 to £1,000, and is refused on the
-      3 Session Pack and on the Movement Strategy Analysis.
+      3 Session Pack and both consultations.
 - [ ] A code set to one redemption cannot be used a second time.
 - [ ] An expired code is refused and the price does not change.
 - [ ] An invented code is refused and the price does not change.
 - [ ] Two codes cannot be applied to the same Checkout.
-- [ ] The promotion code field does **not** appear on Online Coaching, on any
-      Virtual Coaching option, on the Movement Strategy Analysis or on the
-      3 Session Pack.
+- [ ] The promotion code field does **not** appear on Online Coaching,
+      either consultation or the 3 Session Pack.
 - [ ] For a monthly code, open the subscription in the Dashboard and confirm the
       discount is attached and that the upcoming invoice shows the reduced
       amount. Advance the test clock, or check again after a real cycle, to
@@ -394,8 +397,12 @@ For each of the seven recurring services:
 
 ### 10.5 One time purchases
 
-- [ ] Each of the three one time services opens Checkout with the correct
+- [ ] Each of the four one-off services opens Checkout with the correct
       product and price.
+- [ ] Initial Consultation and Movement Strategy Analysis each show £150
+      as a one-off payment and display their own service name.
+- [ ] For each omitted optional Price ID, opening Checkout twice reuses the
+      same product and Price.
 - [ ] Name, email, telephone number and billing address are collected.
 - [ ] The terms for that service appear next to the acceptance box.
 - [ ] Payment redirects to `/payment-submitted`.
@@ -403,7 +410,6 @@ For each of the seven recurring services:
 
 ### 10.6 The rest of the site
 
-- [ ] Each Virtual Coaching option opens the matching Checkout.
 - [ ] The enquiry form sends and the email arrives.
 - [ ] Every Enquire button jumps to the form with the right service selected.
 - [ ] Every redirect in `vercel.json` resolves.
@@ -447,7 +453,6 @@ Interim session rates, for reference:
 | DD4                      | £125 per session      | £100 per session             |
 | DD8                      | £120 per session      | £95 per session              |
 | DD12                     | £115 per session      | £90 per session              |
-| Virtual Coaching         | £100 per session      | £100 per session             |
 
 Online Coaching has no interim rate. The programme begins on the first.
 
@@ -457,12 +462,13 @@ Online Coaching has no interim rate. The programme begins on the first.
 
 Only when every test above has passed:
 
-1. Recreate the products, prices and coupons in **live mode**. Test mode
-   objects do not carry across.
+1. Recreate the manually configured products, prices and coupons in **live
+   mode**. Test mode objects do not carry across.
 2. Replace `STRIPE_SECRET_KEY` in Vercel Production with the live key
    (`sk_live_...`).
-3. Replace all ten `STRIPE_PRICE_*` variables in Production with the live
-   Price IDs.
+3. Set the five required `STRIPE_PRICE_*` variables in Production to live
+   Price IDs. For each of the three optional variables, use a live Price ID
+   or leave it unset for automatic provisioning.
 4. Set `SITE_URL` in Production to `https://cgperformance.fit`.
 5. Set the Privacy and Terms URLs in Stripe back to the live domain.
 6. Redeploy.

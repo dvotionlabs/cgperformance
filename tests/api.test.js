@@ -5,7 +5,7 @@
  */
 const checkout = require('../api/create-checkout.js');
 const enquiry = require('../api/enquiry.js');
-const { nextFirstOfMonthUnix, SERVICES, checkoutLineItem, provisionPackPrice, ACTIVE_SITE_URL } = checkout.internals;
+const { nextFirstOfMonthUnix, SERVICES, checkoutLineItem, provisionOneTimePrice, ACTIVE_SITE_URL } = checkout.internals;
 
 let failed = 0;
 function check(name, pass, detail) {
@@ -56,12 +56,12 @@ check('anchor is always in the future',
 
 /* --- allowlist ---------------------------------------------------------- */
 const ids = Object.keys(SERVICES);
-check('all ten services are purchasable', ids.length === 10, ids.join(','));
-check('seven are monthly subscriptions',
-  ids.filter((id) => SERVICES[id].mode === 'subscription').length === 7);
-check('three are one time payments',
+check('all eight services are purchasable', ids.length === 8, ids.join(','));
+check('four are monthly subscriptions',
+  ids.filter((id) => SERVICES[id].mode === 'subscription').length === 4);
+check('four are one time payments',
   ids.filter((id) => SERVICES[id].mode === 'payment').sort().join(',') ===
-    'movement-strategy-analysis,pt-10-pack,pt-3-pack',
+    'initial-consultation,movement-strategy-analysis,pt-10-pack,pt-3-pack',
   ids.filter((id) => SERVICES[id].mode === 'payment').join(','));
 check('promotion codes only on the three in person monthly plans and the 10 pack',
   ids.filter((id) => SERVICES[id].allowPromotionCodes).sort().join(',') ===
@@ -88,7 +88,7 @@ const goodHeaders = { origin: 'https://cgperformance.fit', host: 'cgperformance.
   process.env.SITE_URL = 'https://cgperformance.fit';
 
   check('checkout returns to the CG Performance domain', ACTIVE_SITE_URL === 'https://cgperformance.fit');
-  for (const id of ['pt-3-pack', 'pt-10-pack']) {
+  for (const id of ['pt-3-pack', 'pt-10-pack', 'initial-consultation']) {
     const service = SERVICES[id];
     let saved = null;
     let creates = 0;
@@ -108,13 +108,13 @@ const goodHeaders = { origin: 'https://cgperformance.fit', host: 'cgperformance.
         },
       },
     };
-    check(id + ': missing pack is provisioned', await provisionPackPrice(mockStripe, service) === 'price_pack');
-    check(id + ': future checkout reuses product and price', await provisionPackPrice(mockStripe, service) === 'price_pack' && creates === 1);
+    check(id + ': missing product is provisioned', await provisionOneTimePrice(mockStripe, service) === 'price_pack');
+    check(id + ': future checkout reuses product and price', await provisionOneTimePrice(mockStripe, service) === 'price_pack' && creates === 1);
   }
   let rejected = false;
-  try { await provisionPackPrice({}, SERVICES['pt-4-monthly']); } catch { rejected = true; }
+  try { await provisionOneTimePrice({}, SERVICES['pt-4-monthly']); } catch { rejected = true; }
   check('monthly subscriptions cannot use the prepaid fallback', rejected);
-  const expectedAmounts = { 'pt-4-monthly': 60000, 'pt-8-monthly': 116000, 'pt-12-monthly': 168000, 'pt-3-pack': 45000, 'pt-10-pack': 150000 };
+  const expectedAmounts = { 'online-coaching-monthly': 20000, 'initial-consultation': 15000, 'pt-4-monthly': 60000, 'pt-8-monthly': 116000, 'pt-12-monthly': 168000, 'pt-3-pack': 45000, 'pt-10-pack': 150000 };
   for (const [id, amount] of Object.entries(expectedAmounts)) {
     const service = SERVICES[id];
     const recurring = service.mode === 'subscription';
@@ -138,6 +138,12 @@ const goodHeaders = { origin: 'https://cgperformance.fit', host: 'cgperformance.
     check(id + ': existing checkout remains unchanged', line.price === 'price_unchanged');
   }
 
+
+  for (const serviceId of ['virtual-4-monthly', 'virtual-8-monthly', 'virtual-12-monthly']) {
+    const retired = mockRes();
+    await checkout({ method: 'POST', headers: goodHeaders, body: { serviceId } }, retired);
+    check(serviceId + ': retired option is rejected before checkout', retired.statusCode === 400);
+  }
 
   let res = mockRes();
   await checkout({ method: 'GET', headers: goodHeaders, body: {} }, res);

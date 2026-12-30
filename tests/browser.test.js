@@ -32,7 +32,7 @@ function check(name, pass, detail) {
 
   // 3. every service can be bought directly
   const buyButtons = await page.locator('[data-checkout]').count();
-  check('every service has a purchase button', buyButtons === 10, String(buyButtons));
+  check('every service has a purchase button', buyButtons === 8, String(buyButtons));
   const labels = await page.locator('[data-checkout]').allTextContents();
   check(
     'no button falls back to an enquiry route',
@@ -42,7 +42,7 @@ function check(name, pass, detail) {
 
   // 4. every plan row shows a price and a rate
   const rows = await page.locator('.plan').count();
-  check('ten price rows are rendered', rows === 10, String(rows));
+  check('eight price rows are rendered', rows === 8, String(rows));
 
   // 5. terms are not restated in the visible page copy, only linked.
   // innerText excludes collapsed <details>, so the FAQ answers are not counted.

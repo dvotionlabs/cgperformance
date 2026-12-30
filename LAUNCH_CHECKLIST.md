@@ -37,14 +37,16 @@ ticked.
 
 ## 3. Stripe, products and prices
 
-- [ ] Create the seven recurring products
-- [ ] Create the three one time products
+- [ ] Set up the four monthly products
+- [ ] Set up the four one-off products using the instructions in [STRIPE_SETUP.md](STRIPE_SETUP.md)
 - [ ] Create every recurring Price at the correct monthly amount
-- [ ] Create every one time Price at the correct amount
+- [ ] Verify each one-off Price at the correct amount
 - [ ] Enable Bacs Direct Debit on the account
 - [ ] Set the Privacy and Terms URLs in Stripe public details
 - [ ] Upload Stripe branding
-- [ ] Add all ten `STRIPE_PRICE_*` variables in Vercel
+- [ ] Add the four monthly Price IDs and `STRIPE_PRICE_MOVEMENT_ANALYSIS` in Vercel
+- [ ] Set the two pack Price IDs and `STRIPE_PRICE_INITIAL_CONSULTATION` if
+      using existing Prices, or verify automatic provisioning for each omitted ID
 - [ ] Add `SITE_URL` in Vercel
 - [ ] Add `STRIPE_SECRET_KEY` in Vercel, securely
 
@@ -72,9 +74,10 @@ ticked.
 - [ ] Confirm the period before the first is not shown as a free trial
 - [ ] Test a Bacs Direct Debit submission end to end in test mode
 - [ ] Confirm `/payment-submitted` appears after every Checkout
-- [ ] Test every standard Checkout, all seven monthly services
-- [ ] Test all three one time purchases
-- [ ] Test all three Virtual Coaching options
+- [ ] Test all four monthly checkouts, including Online Coaching at £200 a month
+- [ ] Test all four one-off purchases, including separate £150 checkouts for
+      Initial Consultation and Movement Strategy Analysis
+- [ ] Confirm promotion codes are disabled for Online Coaching and both consultations
 - [ ] Confirm the interim session process and the rates to quote
 
 ## 6. Forms and notifications

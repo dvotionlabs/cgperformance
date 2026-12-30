@@ -22,5 +22,19 @@ for(const {destination} of JSON.parse(fromRoot('vercel.json')).redirects){
   if(destination.startsWith('/#')) assert.ok(ids.includes(destination.slice(2)),destination);
 }
 assert.ok(html.includes('action="/api/enquiry"'));
-JSON.parse(html.split('<script type="application/ld+json">')[1].split('</script>')[0]);
+const graph = JSON.parse(html.split('<script type="application/ld+json">')[1].split('</script>')[0])['@graph'];
+for (const [id, anchor, type, amount] of [
+  ['initial-consultation', 'initial-consultation', 'one-time', 15000],
+  ['online-coaching-monthly', 'online-coaching', 'subscription', 20000],
+  ['movement-strategy-analysis', 'movement-strategy-analysis', 'one-time', 15000],
+]) {
+  assert.equal(services[id].amount, amount);
+  assert.equal(services[id].type, type);
+  assert.ok(html.includes('data-enquire="' + id + '"'));
+  const { offers } = graph.find(entry => entry['@id'] === 'https://cgperformance.fit/#' + anchor + '-service');
+  assert.equal(offers.url, 'https://cgperformance.fit/#' + anchor);
+  assert.equal(offers.priceCurrency, 'GBP');
+  assert.equal(Number(offers.price)*100, amount);
+}
+assert.doesNotMatch(html + fromRoot('services.js') + fromRoot('terms.html'), /virtual|(?:£|&pound;)350/i);
 console.log('Checked links, assets, form labels, redirects, structured data and all '+buys.length+' coaching options');
